@@ -1,0 +1,9 @@
+[tasks.hex]
+dependencies = ["build"]
+command = "cargo"
+args = ["objcopy", "--release", "--", "-O", "ihex",
+    "target/riscv32i-unknown-none-elf/release/uart-rust.hex"]
+
+[tasks.build]
+command = "cargo"
+args = ["build", "--release"]

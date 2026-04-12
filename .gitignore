@@ -27,3 +27,8 @@ __pycache__
 
 # debug_uart
 upload.sh
+
+# xpm
+c/LICENSE
+c/package.json
+c/xpacks/

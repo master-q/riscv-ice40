@@ -24,3 +24,6 @@ venv
 *.tmp*
 .ipynb_checkpoints
 __pycache__
+
+# debug_uart
+upload.sh

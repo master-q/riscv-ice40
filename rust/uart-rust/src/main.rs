@@ -3,6 +3,7 @@
 
 use core::arch::naked_asm;
 use core::ptr::{read_volatile, write_volatile};
+use core::fmt::Write;
 
 #[unsafe(naked)]
 #[no_mangle]
@@ -32,14 +33,20 @@ impl Uart {
     }
 }
 
+impl core::fmt::Write for Uart {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        for b in s.bytes() { self.send(b); }
+        Ok(())
+    }
+}
+
 #[no_mangle]
 fn main_rust() -> ! {
     const UART0_BASE: usize = 0x10010;
-    let uart = Uart::new(UART0_BASE);
+    let mut uart = Uart::new(UART0_BASE);
 
-    for _ in 0..10 {
-        uart.send(b'a');
-    }
+    let _ = write!(uart, "Hello {}\r\n", 2026);
+
     loop {}
 }
 

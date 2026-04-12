@@ -15,25 +15,30 @@ unsafe extern "C" fn _start() -> ! {
     )
 }
 
-const UART0_BASE: usize = 0x10010;
-const UART_DATA:   *mut u32   = (UART0_BASE + 0) as *mut u32;
-const UART_STATUS: *const u32 = (UART0_BASE + 4) as *const u32;
-
-const UART_TX_EMPTY_BIT: u32 = 1 << 1;
-
-fn uart_tx_empty() -> bool {
-    unsafe { read_volatile(UART_STATUS) & UART_TX_EMPTY_BIT != 0 }
+struct Uart {
+    base: usize,
 }
 
-fn uart_send(c: u8) {
-    while !uart_tx_empty() {}
-    unsafe { write_volatile(UART_DATA, c as u32) }
+impl Uart {
+    const fn new(base: usize) -> Self { Self { base } }
+
+    fn status(&self) -> u32 {
+        unsafe { read_volatile((self.base + 4) as *const u32) }
+    }
+    fn send(&self, c: u8) {
+        const UART_TX_EMPTY_BIT: u32 = 1 << 1;
+        while self.status() & UART_TX_EMPTY_BIT == 0 {}
+        unsafe { write_volatile(self.base as *mut u32, c as u32) }
+    }
 }
 
 #[no_mangle]
 fn main_rust() -> ! {
+    const UART0_BASE: usize = 0x10010;
+    let uart = Uart::new(UART0_BASE);
+
     for _ in 0..10 {
-        uart_send(b'a');
+        uart.send(b'a');
     }
     loop {}
 }
